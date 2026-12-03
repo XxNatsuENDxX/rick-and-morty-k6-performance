@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prueba de Pico (Spike Test) — Reporte k6</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --pass-bg: #dcfce7;
+      --pass-fg: #166534;
+      --fail-bg: #fee2e2;
+      --fail-fg: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      padding: 26px 28px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .kpi .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.15rem; color: var(--text); }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .chart-wrap svg { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    td small { color: var(--muted); }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .warn { background: var(--warn-bg); color: var(--warn-fg); }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Prueba de Pico (Spike Test)</h1>
+      <p>Salto súbito de 3 a 15 VUs durante 35 segundos (evaluación de ráfaga y rate limiting) · API: <strong>https://rickandmortyapi.com/api</strong> · Generado: 2026-12-03T03:53:43.464Z</p>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">Solicitudes Totales</div>
+        <div class="value">636</div>
+        <div class="sub">636 iteraciones · 15 VUs máx.</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Throughput</div>
+        <div class="value">17.94 req/s</div>
+        <div class="sub">Duración: 35.4 s</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Latencia Promedio / p95</div>
+        <div class="value">62.7 ms</div>
+        <div class="sub">p95: 107.4 ms · p99: 200.1 ms</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Tasa de Error HTTP</div>
+        <div class="value">87.42%</div>
+        <div class="sub">556 fallidas de 636</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Códigos HTTP</div>
+        <div class="value">80 OK</div>
+        <div class="sub">429 Rate Limit: 556 · Otros: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Checks Aprobados</div>
+        <div class="value">20.51%</div>
+        <div class="sub">287 OK · 1112 fallos</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card chart-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="Prueba de Pico (Spike Test) - Percentiles">
+  <rect width="760" height="380" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="68" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#111827">Prueba de Pico (Spike Test) — Distribución de Latencia HTTP</text>
+  <text x="68" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#6b7280">Solicitudes: 636 | Throughput: 17.94 req/s | Errores: 87.42%</text>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <line x1="68" y1="324.0" x2="728" y2="324.0" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="328.0" text-anchor="end" font-size="11" fill="#4b5563">0 ms</text><line x1="68" y1="272.8" x2="728" y2="272.8" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="276.8" text-anchor="end" font-size="11" fill="#4b5563">64 ms</text><line x1="68" y1="221.6" x2="728" y2="221.6" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="225.6" text-anchor="end" font-size="11" fill="#4b5563">128 ms</text><line x1="68" y1="170.4" x2="728" y2="170.4" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="174.4" text-anchor="end" font-size="11" fill="#4b5563">192 ms</text><line x1="68" y1="119.2" x2="728" y2="119.2" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="123.2" text-anchor="end" font-size="11" fill="#4b5563">256 ms</text><line x1="68" y1="68.0" x2="728" y2="68.0" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="72.0" text-anchor="end" font-size="11" fill="#4b5563">320 ms</text>
+    <line x1="68" y1="68" x2="68" y2="324" stroke="#9ca3af" stroke-width="1.2"/>
+    <line x1="68" y1="324" x2="728" y2="324" stroke="#9ca3af" stroke-width="1.2"/>
+    <rect x="88.1" y="294.0" width="54.0" height="30.0" rx="5" fill="#0ea5e9"/><text x="115.1" y="287.0" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">37.5 ms</text><text x="115.1" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">Min</text><rect x="182.4" y="282.0" width="54.0" height="42.0" rx="5" fill="#0284c7"/><text x="209.4" y="275.0" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">52.6 ms</text><text x="209.4" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">Med (p50)</text><rect x="276.7" y="273.9" width="54.0" height="50.1" rx="5" fill="#2563eb"/><text x="303.7" y="266.9" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">62.7 ms</text><text x="303.7" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">Avg</text><rect x="371.0" y="257.9" width="54.0" height="66.1" rx="5" fill="#7c3aed"/><text x="398.0" y="250.9" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">82.7 ms</text><text x="398.0" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">p90</text><rect x="465.3" y="238.1" width="54.0" height="85.9" rx="5" fill="#d97706"/><text x="492.3" y="231.1" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">107.4 ms</text><text x="492.3" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">p95</text><rect x="559.6" y="164.0" width="54.0" height="160.0" rx="5" fill="#ea580c"/><text x="586.6" y="157.0" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">200.1 ms</text><text x="586.6" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">p99</text><rect x="653.9" y="101.4" width="54.0" height="222.6" rx="5" fill="#dc2626"/><text x="680.9" y="94.4" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">278.5 ms</text><text x="680.9" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">Max</text>
+  </g>
+</svg>
+
+      </div>
+      <div class="card chart-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Prueba de Pico (Spike Test) - Endpoints">
+  <rect width="760" height="400" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="68" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#111827">Prueba de Pico (Spike Test) — Latencia por Endpoint (Avg vs p95)</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12">
+    <rect x="68" y="44" width="12" height="12" rx="3" fill="#2563eb"/>
+    <text x="86" y="54" fill="#374151">Promedio (Avg ms)</text>
+    <rect x="218" y="44" width="12" height="12" rx="3" fill="#f59e0b"/>
+    <text x="236" y="54" fill="#374151">Percentil 95 (p95 ms)</text>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <line x1="68" y1="328.0" x2="728" y2="328.0" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="332.0" text-anchor="end" font-size="11" fill="#4b5563">0 ms</text><line x1="68" y1="277.6" x2="728" y2="277.6" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="281.6" text-anchor="end" font-size="11" fill="#4b5563">47 ms</text><line x1="68" y1="227.2" x2="728" y2="227.2" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="231.2" text-anchor="end" font-size="11" fill="#4b5563">94 ms</text><line x1="68" y1="176.8" x2="728" y2="176.8" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="180.8" text-anchor="end" font-size="11" fill="#4b5563">142 ms</text><line x1="68" y1="126.4" x2="728" y2="126.4" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="130.4" text-anchor="end" font-size="11" fill="#4b5563">189 ms</text><line x1="68" y1="76.0" x2="728" y2="76.0" stroke="#e5e7eb" stroke-width="1"/><text x="58" y="80.0" text-anchor="end" font-size="11" fill="#4b5563">236 ms</text>
+    <line x1="68" y1="76" x2="68" y2="328" stroke="#9ca3af" stroke-width="1.2"/>
+    <line x1="68" y1="328" x2="728" y2="328" stroke="#9ca3af" stroke-width="1.2"/>
+    <rect x="101.0" y="264.1" width="30.0" height="63.9" rx="4" fill="#2563eb"/><text x="116.0" y="258.1" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">60</text><rect x="137.0" y="227.1" width="30.0" height="100.9" rx="4" fill="#f59e0b"/><text x="152.0" y="221.1" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">94</text><text x="134.0" y="350" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">/character?page</text><rect x="233.0" y="245.5" width="30.0" height="82.5" rx="4" fill="#2563eb"/><text x="248.0" y="239.5" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">77</text><rect x="269.0" y="114.4" width="30.0" height="213.6" rx="4" fill="#f59e0b"/><text x="284.0" y="108.4" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">200</text><text x="266.0" y="350" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">/character/{id}</text><rect x="365.0" y="262.8" width="30.0" height="65.2" rx="4" fill="#2563eb"/><text x="380.0" y="256.8" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">61</text><rect x="401.0" y="223.1" width="30.0" height="104.9" rx="4" fill="#f59e0b"/><text x="416.0" y="217.1" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">98</text><text x="398.0" y="350" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">/character/?name&amp;status</text><rect x="497.0" y="266.8" width="30.0" height="61.2" rx="4" fill="#2563eb"/><text x="512.0" y="260.8" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">57</text><rect x="533.0" y="237.7" width="30.0" height="90.3" rx="4" fill="#f59e0b"/><text x="548.0" y="231.7" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">85</text><text x="530.0" y="350" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">/location?page</text><rect x="629.0" y="266.3" width="30.0" height="61.7" rx="4" fill="#2563eb"/><text x="644.0" y="260.3" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">58</text><rect x="665.0" y="239.6" width="30.0" height="88.4" rx="4" fill="#f59e0b"/><text x="680.0" y="233.6" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">83</text><text x="662.0" y="350" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">/episode?page</text>
+  </g>
+</svg>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Métricas Globales de Tiempo de Respuesta HTTP (ms)</h2>
+      <table>
+        <thead>
+          <tr><th>Mínimo</th><th>Mediana (p50)</th><th>Promedio</th><th>p90</th><th>p95</th><th>p99</th><th>Máximo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>37.54 ms</td>
+            <td>52.57 ms</td>
+            <td><strong>62.74 ms</strong></td>
+            <td>82.67 ms</td>
+            <td><strong>107.43 ms</strong></td>
+            <td>200.14 ms</td>
+            <td>278.53 ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Desglose de Rendimiento por Endpoint (ms)</h2>
+      <table>
+        <thead>
+          <tr><th>Endpoint</th><th>Min</th><th>Avg</th><th>Med</th><th>p90</th><th>p95</th><th>p99</th><th>Max</th></tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td><strong><code>GET /character?page</code></strong><br><small>Listado paginado de personajes</small></td>
+        <td>37.54</td>
+        <td>59.85</td>
+        <td>52.90</td>
+        <td>79.15</td>
+        <td>94.44</td>
+        <td>118.10</td>
+        <td>131.78</td>
+      </tr>
+      <tr>
+        <td><strong><code>GET /character/{id}</code></strong><br><small>Detalle individual de personaje</small></td>
+        <td>44.95</td>
+        <td>77.30</td>
+        <td>52.46</td>
+        <td>184.73</td>
+        <td>199.98</td>
+        <td>210.58</td>
+        <td>251.68</td>
+      </tr>
+      <tr>
+        <td><strong><code>GET /character/?name&amp;status</code></strong><br><small>Búsqueda filtrada por nombre y estado</small></td>
+        <td>45.11</td>
+        <td>61.07</td>
+        <td>52.80</td>
+        <td>75.89</td>
+        <td>98.21</td>
+        <td>133.17</td>
+        <td>278.53</td>
+      </tr>
+      <tr>
+        <td><strong><code>GET /location?page</code></strong><br><small>Listado paginado de ubicaciones</small></td>
+        <td>39.21</td>
+        <td>57.27</td>
+        <td>52.64</td>
+        <td>73.04</td>
+        <td>84.59</td>
+        <td>95.28</td>
+        <td>115.65</td>
+      </tr>
+      <tr>
+        <td><strong><code>GET /episode?page</code></strong><br><small>Listado paginado de episodios</small></td>
+        <td>42.00</td>
+        <td>57.76</td>
+        <td>51.98</td>
+        <td>76.83</td>
+        <td>82.79</td>
+        <td>109.91</td>
+        <td>179.21</td>
+      </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Evaluación de Umbrales (Thresholds)</h2>
+      <table>
+        <thead>
+          <tr><th>Métrica</th><th>Condición</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td><code>http_req_duration</code></td>
+        <td><code>p(95)&lt;2500</code></td>
+        <td><span class="badge pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><code>checks</code></td>
+        <td><code>rate&gt;0.90</code></td>
+        <td><span class="badge fail">FAIL</span></td>
+      </tr>
+      <tr>
+        <td><code>http_req_failed</code></td>
+        <td><code>rate&lt;0.10</code></td>
+        <td><span class="badge fail">FAIL</span></td>
+      </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Validaciones Funcionales (Checks)</h2>
+      <table>
+        <thead>
+          <tr><th>Check</th><th>Aprobados</th><th>Fallidos</th><th>Tasa</th></tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td>GET /character/?name&amp;status - status 200</td>
+        <td>16</td>
+        <td>112</td>
+        <td><span class="badge warn">12.50%</span></td>
+      </tr>
+      <tr>
+        <td>GET /character/?name&amp;status - results &gt; 0</td>
+        <td>16</td>
+        <td>112</td>
+        <td><span class="badge warn">12.50%</span></td>
+      </tr>
+      <tr>
+        <td>GET /location?page - status 200</td>
+        <td>23</td>
+        <td>103</td>
+        <td><span class="badge warn">18.25%</span></td>
+      </tr>
+      <tr>
+        <td>GET /location?page - results no vacío</td>
+        <td>23</td>
+        <td>103</td>
+        <td><span class="badge warn">18.25%</span></td>
+      </tr>
+      <tr>
+        <td>GET /episode?page - status 200</td>
+        <td>7</td>
+        <td>118</td>
+        <td><span class="badge warn">5.60%</span></td>
+      </tr>
+      <tr>
+        <td>GET /episode?page - results no vacío</td>
+        <td>7</td>
+        <td>118</td>
+        <td><span class="badge warn">5.60%</span></td>
+      </tr>
+      <tr>
+        <td>GET /character?page - status 200</td>
+        <td>13</td>
+        <td>114</td>
+        <td><span class="badge warn">10.24%</span></td>
+      </tr>
+      <tr>
+        <td>GET /character?page - results no vacío</td>
+        <td>13</td>
+        <td>114</td>
+        <td><span class="badge warn">10.24%</span></td>
+      </tr>
+      <tr>
+        <td>GET /character?page - duración &lt; 1500ms</td>
+        <td>127</td>
+        <td>0</td>
+        <td><span class="badge pass">100.00%</span></td>
+      </tr>
+      <tr>
+        <td>GET /character/{id} - status 200</td>
+        <td>21</td>
+        <td>109</td>
+        <td><span class="badge warn">16.15%</span></td>
+      </tr>
+      <tr>
+        <td>GET /character/{id} - tiene id y name</td>
+        <td>21</td>
+        <td>109</td>
+        <td><span class="badge warn">16.15%</span></td>
+      </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Análisis Automático de Resultados</h2>
+      <ul>
+        <li>Se ejecutaron <strong>636 solicitudes HTTP</strong> durante <strong>35.4 segundos</strong> con hasta <strong>15 usuarios virtuales concurrentes</strong>, logrando un rendimiento sostenido de <strong>17.94 req/s</strong>.</li>
+        <li>La latencia global tuvo un promedio de <strong>62.74 ms</strong> y un percentil 95 de <strong>107.43 ms</strong> (el 95% de las peticiones respondió por debajo de este umbral).</li>
+        <li>El porcentaje de errores HTTP fue de <strong>87.42%</strong> (556 errores; códigos: <code>200 OK</code>=80, <code>429 Too Many Requests</code>=556, otros=0) y las aserciones funcionales alcanzaron un <strong>20.51%</strong> de éxito.</li>
+        <li>El endpoint más rápido en promedio fue <code>GET /location?page</code> (57.27 ms), mientras que el de mayor latencia media fue <code>GET /character/{id}</code> (77.30 ms).</li>
+      </ul>
+    </section>
+
+    <footer>Práctica 5.3 — Pruebas de Performance con Grafana k6 · Rick and Morty API</footer>
+  </div>
+</body>
+</html>

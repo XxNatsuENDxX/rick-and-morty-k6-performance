@@ -1,0 +1,36 @@
+================================================================================
+  REPORTE DE PERFORMANCE k6 — Prueba de Carga (Load Test)
+  API Evaluada: https://rickandmortyapi.com/api
+  Fecha: 2026-12-03T03:51:38.630Z
+================================================================================
+
+RESUMEN EJECUTIVO
+  Duración total         : 50.06 s
+  VUs máximos            : 4
+  Iteraciones            : 52
+  Solicitudes totales    : 52 (Exitosas: 52 | Fallidas: 0)
+  Códigos HTTP           : 200 OK: 52 | 429 Rate Limit: 0 | Otros: 0
+  Throughput (req/s)     : 1.04 req/s
+  Tasa de error HTTP     : 0.00 %
+  Checks aprobados       : 114/114 (100.00 %)
+  Datos recibidos/env.   : 530.1 KB / 12.7 KB
+
+TIEMPOS DE RESPUESTA HTTP GLOBALES (ms)
+  Min: 54.06 | Med (p50): 79.27 | Avg: 105.82 | p90: 204.07 | p95: 234.68 | p99: 278.86 | Max: 288.63
+
+RENDIMIENTO POR ENDPOINT (ms)
+  Endpoint                            Min      Avg      Med      p90      p95      Max
+  --------------------------------------------------------------------------------
+  GET /character?page               58.28    85.33    70.04   138.75   149.93   161.10
+  GET /character/{id}              176.14   218.75   207.54   271.39   280.01   288.63
+  GET /character/?name&status       54.06    70.88    71.28    83.07    85.04    87.01
+  GET /location?page                55.31    79.11    64.68   128.46   132.63   136.80
+  GET /episode?page                 59.62    80.27    78.97   103.25   106.45   109.64
+
+UMBRALES (THRESHOLDS)
+  [PASS] http_req_duration: p(95)<1500
+  [PASS] http_req_duration: p(99)<3000
+  [PASS] http_req_failed: rate<0.05
+  [PASS] checks: rate>0.95
+
+================================================================================

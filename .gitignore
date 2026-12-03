@@ -1,0 +1,9 @@
+# Archivos temporales y del sistema operativo
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Nota: La carpeta results/ se incluye intencionalmente en el repositorio
+# para conservar las evidencias, reportes HTML, métricas JSON/CSV y gráficos SVG.
